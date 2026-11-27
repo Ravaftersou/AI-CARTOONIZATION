@@ -18,6 +18,7 @@
   let stream = null;
   let cameraOn = false;
   let cameraStarting = false;
+  let cameraSession = 0;
   let busy = false;
   let animationId = 0;
   let lastFrameTime = 0;
@@ -56,7 +57,7 @@
     }
   }
 
-  async function initializeHandTracker() {
+  async function initializeHandTracker(session) {
     if (handLandmarker) return true;
     try {
       // MediaPipe runs locally in the browser; the library and model load from Google's CDN.
@@ -75,7 +76,7 @@
         minHandPresenceConfidence: 0.55,
         minTrackingConfidence: 0.55
       });
-      if (!cameraOn) { tracker.close(); return false; }
+      if (!cameraOn || session !== cameraSession) { tracker.close(); return false; }
       handLandmarker = tracker;
       handTrackerFailed = false;
       return true;
@@ -123,7 +124,7 @@
         candidateGesture = null;
         candidateFrames = 0;
         activeGesture = null;
-        if (cameraOn && !handTrackerFailed) setGestureStatus('Show 1 to 5 fingers to choose a filter.');
+        if (cameraOn && handLandmarker && !handTrackerFailed) setGestureStatus('Show 1 to 5 fingers to choose a filter.');
       }
       return;
     }
@@ -168,14 +169,14 @@
 
   async function renderPhoto(data, name) {
     const sequence = ++renderSequence;
-    photoData = data;
-    if (name && fileLabel) fileLabel.textContent = name;
     if (processingStatus) processingStatus.textContent = 'Applying your filter…';
     try {
       const blob = await requestFilteredBlob(data, filterSelect.value, 1400, 'png');
       if (sequence !== renderSequence || cameraOn) return;
       const image = await loadImageFromUrl(URL.createObjectURL(blob));
       if (sequence !== renderSequence || cameraOn) return;
+      photoData = data;
+      if (name && fileLabel) fileLabel.textContent = name;
       canvas.width = image.naturalWidth;
       canvas.height = image.naturalHeight;
       canvas.getContext('2d').drawImage(image, 0, 0);
@@ -307,6 +308,7 @@
   async function cameraLoop(time) {
     if (!cameraOn) return;
     if (time - lastFrameTime >= LIVE_FRAME_INTERVAL_MS && !busy && video.readyState >= 2) {
+      const session = cameraSession;
       busy = true;
       lastFrameTime = time;
       try {
@@ -320,14 +322,13 @@
           } catch (gestureError) {
             console.warn('Hand gesture frame skipped:', gestureError);
           }
-        } else if (!handLandmarker && !handTrackerFailed) {
-          updateGesture(null);
         }
         await sendCameraFrame();
       } catch (_) {
-        if (cameraOn && cameraStatus) cameraStatus.textContent = 'The preview paused. Try starting the camera again.';
+        if (cameraOn && session === cameraSession && cameraStatus) cameraStatus.textContent = 'The preview paused. Try starting the camera again.';
+      } finally {
+        if (session === cameraSession) busy = false;
       }
-      busy = false;
     }
     if (cameraOn) animationId = requestAnimationFrame(cameraLoop);
   }
@@ -338,19 +339,22 @@
       cameraStatus.textContent = 'Camera access needs localhost or HTTPS in a modern browser.'; return;
     }
     cameraStarting = true;
+    const session = ++cameraSession;
     try {
       const nextStream = await navigator.mediaDevices.getUserMedia({video: {facingMode: 'user'}, audio: false});
-      if (!cameraStarting) {
+      if (!cameraStarting || session !== cameraSession) {
         nextStream.getTracks().forEach(track => track.stop());
         return;
       }
       stream = nextStream;
       video.srcObject = stream;
       await video.play();
+      if (!cameraStarting || session !== cameraSession) return;
       renderSequence += 1;
       photoData = null;
       if (fileLabel) fileLabel.textContent = 'Drop a photo here';
       cameraOn = true;
+      busy = false;
       lastFrameTime = 0;
       lastGestureTime = 0;
       lastDetectTimestamp = -1;
@@ -360,8 +364,8 @@
       cameraStatus.textContent = 'Camera is on. Loading hand gestures…';
       setGestureStatus('Loading gesture controls…');
       animationId = requestAnimationFrame(cameraLoop);
-      const ready = await initializeHandTracker();
-      if (cameraOn) {
+      const ready = await initializeHandTracker(session);
+      if (cameraOn && session === cameraSession) {
         cameraStatus.textContent = ready ? 'Camera and hand gestures are ready.' : 'Camera is on. Choose filters manually; gesture controls need an internet connection.';
         setGestureStatus(ready ? 'Show 1 to 5 fingers to choose a filter.' : 'Hand gesture library could not load.');
       }
@@ -375,6 +379,8 @@
   function stopCamera() {
     cameraStarting = false;
     cameraOn = false;
+    cameraSession += 1;
+    busy = false;
     renderSequence += 1;
     cancelAnimationFrame(animationId);
     if (stream) stream.getTracks().forEach(track => track.stop());

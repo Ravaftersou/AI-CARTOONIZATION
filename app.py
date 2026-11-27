@@ -31,11 +31,13 @@ class ToonHandler(BaseHTTPRequestHandler):
 
     def log_message(self, fmt: str, *args: object) -> None:
         # Avoid per-frame stdout stalls during live camera streaming.
-        if self.command == "POST" and urlparse(self.path).path == "/api/filter" and len(args) >= 2 and str(args[1]) == "200":
+        command = getattr(self, "command", None)
+        path = getattr(self, "path", "")
+        if command == "POST" and urlparse(path).path == "/api/filter" and len(args) >= 2 and str(args[1]) == "200":
             return
         print(f"[{self.log_date_time_string()}] {fmt % args}")
 
-    def respond(self, status: int, body: bytes, content_type: str) -> None:
+    def respond(self, status: int, body: bytes, content_type: str, head_only: bool = False) -> None:
         try:
             self.send_response(status)
             self.send_header("Content-Type", content_type)
@@ -43,11 +45,12 @@ class ToonHandler(BaseHTTPRequestHandler):
             self.send_header("X-Content-Type-Options", "nosniff")
             self.send_header("Cache-Control", "no-store")
             self.end_headers()
-            self.wfile.write(body)
+            if not head_only:
+                self.wfile.write(body)
         except (BrokenPipeError, ConnectionAbortedError, ConnectionResetError):
             pass
 
-    def do_GET(self) -> None:
+    def _serve_get(self, head_only: bool = False) -> None:
         path = urlparse(self.path).path
         filename = PAGES.get(path) or STATIC_FILES.get(path)
         if filename:
@@ -59,27 +62,45 @@ class ToonHandler(BaseHTTPRequestHandler):
                 "application/javascript; charset=utf-8" if filename.endswith(".js") else "text/html; charset=utf-8"
             )
             try:
-                self.respond(200, target.read_bytes(), content_type)
+                self.respond(200, target.read_bytes(), content_type, head_only=head_only)
             except OSError:
-                self.respond(500, b"A project file is missing.", "text/plain; charset=utf-8")
+                self.respond(500, b"A project file is missing.", "text/plain; charset=utf-8", head_only=head_only)
         elif path == "/favicon.ico":
-            self.respond(204, b"", "image/x-icon")
+            self.respond(204, b"", "image/x-icon", head_only=head_only)
         else:
-            self.respond(404, b"Page not found", "text/plain; charset=utf-8")
+            self.respond(404, b"Page not found", "text/plain; charset=utf-8", head_only=head_only)
+
+    def do_GET(self) -> None:
+        self._serve_get(head_only=False)
+
+    def do_HEAD(self) -> None:
+        self._serve_get(head_only=True)
 
     def do_POST(self) -> None:
         if urlparse(self.path).path != "/api/filter":
             self.respond(404, b"Not found", "text/plain; charset=utf-8")
             return
         try:
-            length = int(self.headers.get("Content-Length", "0"))
+            raw_length = self.headers.get("Content-Length")
+            if raw_length is None:
+                self.respond(400, b"Image data was missing.", "text/plain; charset=utf-8")
+                return
+            try:
+                length = int(raw_length)
+            except ValueError:
+                self.respond(400, b"Invalid request size.", "text/plain; charset=utf-8")
+                return
             if length <= 0:
                 self.respond(400, b"Image data was missing.", "text/plain; charset=utf-8")
                 return
             if length > MAX_BODY_BYTES:
                 self.respond(413, b"Please choose an image smaller than 10 MB.", "text/plain; charset=utf-8")
                 return
-            payload = json.loads(self.rfile.read(length))
+            raw_body = self.rfile.read(length)
+            if len(raw_body) != length:
+                self.respond(400, b"Incomplete image upload.", "text/plain; charset=utf-8")
+                return
+            payload = json.loads(raw_body)
             if not isinstance(payload, dict):
                 raise ValueError("Invalid request format.")
             data_url = payload.get("image", "")
@@ -108,7 +129,11 @@ class ToonHandler(BaseHTTPRequestHandler):
 
 
 def main() -> None:
-    server = ThreadingHTTPServer((HOST, PORT), ToonHandler)
+    try:
+        server = ThreadingHTTPServer((HOST, PORT), ToonHandler)
+    except OSError as exc:
+        print(f"Could not start Toon Studio on http://{HOST}:{PORT}: {exc}")
+        raise SystemExit(1) from exc
     server.daemon_threads = True
     print(f"Toon Studio is ready at http://{HOST}:{PORT}")
     print("Press Ctrl+C to stop the server.")
