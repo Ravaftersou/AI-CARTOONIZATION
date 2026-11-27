@@ -1,0 +1,160 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="description" content="Turn your photos into playful art with Toon Studio.">
+    <title>Home — Toon Studio</title>
+    <link rel="stylesheet" href="styles.css">
+  </head>
+  <body>
+    <header class="site-header wrap">
+      <a class="brand" href="/">
+        <span class="brand-mark">✳</span>
+        <span>toon<span class="brand-color">studio</span></span>
+      </a>
+      <nav class="nav" aria-label="Main navigation">
+        <a class="active" href="/">Home</a>
+        <a href="/about.html">About us</a>
+        <a href="/services.html">Services</a>
+        <a href="/contact.html">Contact us</a>
+      </nav>
+      <a class="header-link" href="/services.html#studio">Open studio <span>↗</span></a>
+      <button class="menu-toggle" type="button" aria-label="Open navigation" aria-expanded="false">☰</button>
+    </header>
+
+    <main>
+      <section class="hero wrap">
+        <div class="hero-copy">
+          <p class="eyebrow">A SMALL CREATIVE STUDIO</p>
+          <h1>Your favorite photos,<br>with a <span>playful twist.</span></h1>
+          <p class="lead">Try a new look, see it in your camera, and save the version that makes you smile.</p>
+          <div class="hero-actions">
+            <a class="button button-dark" href="#studio">Try the studio <span>→</span></a>
+            <a class="quiet-link" href="/services.html">Meet the filters</a>
+          </div>
+          <p class="small-note">Simple to use · Photos are not stored</p>
+        </div>
+        <div class="hero-art" aria-label="Illustrated photo portrait">
+          <div class="art-sun"></div>
+          <div class="photo-frame">
+            <div class="portrait">
+              <div class="hair"></div>
+              <div class="head">
+                <span class="eye eye-a"></span>
+                <span class="eye eye-b"></span>
+                <span class="smile"></span>
+              </div>
+              <div class="shirt"></div>
+            </div>
+            <div class="frame-caption">
+              <span>AN EVERYDAY MOMENT</span>
+              <b>Made a little brighter</b>
+            </div>
+          </div>
+          <span class="art-star">✳</span>
+          <span class="art-note">keep it<br>playful ↗</span>
+        </div>
+      </section>
+
+      <section class="editor-section wrap" id="studio">
+        <div class="section-heading">
+          <div>
+            <p class="eyebrow">YOUR CREATIVE SPACE</p>
+            <h2>Make something <span>you love.</span></h2>
+          </div>
+          <p>Choose a photo or switch on your webcam. Your image is processed by the local Python app.</p>
+        </div>
+
+        <div class="editor-grid">
+          <section class="upload-panel">
+            <p class="panel-label">01 &nbsp; ADD A PHOTO</p>
+            <div class="dropzone" id="dropzone" role="button" tabindex="0" aria-label="Choose an image">
+              <span class="upload-icon">↑</span>
+              <strong id="fileLabel">Drop a photo here</strong>
+              <span>or <u>browse files</u></span>
+              <small>JPG, PNG or WEBP · up to 10 MB</small>
+              <input id="imageInput" type="file" accept="image/*" hidden>
+            </div>
+            <button class="button button-soft camera-button" id="cameraButton" type="button">◉ Start live camera</button>
+            <p class="status" id="cameraStatus">Camera access works on localhost or HTTPS.</p>
+            <div class="gesture-guide"><strong>Gesture controls</strong><span>Show fingers: 1 Toon · 2 Sketch · 3 Pop · 4 Vintage · 5 Mono</span><small id="gestureStatus" aria-live="polite">Start the camera to use hand gestures.</small></div>
+            <video id="cameraVideo" autoplay playsinline muted hidden></video>
+          </section>
+
+          <section class="preview-panel">
+            <div class="preview-header">
+              <span><i class="status-dot"></i> PREVIEW</span>
+              <button class="download-button" id="downloadButton" type="button" disabled>Download PNG ↓</button>
+            </div>
+            <div class="canvas-wrap">
+              <canvas id="resultCanvas" aria-label="Filtered image preview"></canvas>
+              <div class="empty-state" id="emptyState">
+                <span>✦</span>
+                <strong>Your preview will show here</strong>
+                <small>Choose a photo to get started</small>
+              </div>
+            </div>
+            <div class="filter-row">
+              <label for="filterSelect">Choose a filter</label>
+              <select id="filterSelect">
+                <option value="cartoon">Toon</option>
+                <option value="sketch">Sketch</option>
+                <option value="pop">Pop art</option>
+                <option value="vintage">Vintage</option>
+                <option value="mono">Mono</option>
+              </select>
+            </div>
+            <p class="filter-description" id="filterDescription">Vibrant cel-shaded colors, clear facial details, and crisp cartoon outlines.</p>
+            <p class="processing-status" id="processingStatus" aria-live="polite">Upload a photo to see the result.</p>
+          </section>
+        </div>
+      </section>
+
+      <section class="benefits">
+        <div class="wrap benefit-grid">
+          <article>
+            <span>✦</span>
+            <div>
+              <b>Easy to explore</b>
+              <small>Try a few looks and keep your favorite.</small>
+            </div>
+          </article>
+          <article>
+            <span>◉</span>
+            <div>
+              <b>Live camera</b>
+              <small>See your new look while you pose.</small>
+            </div>
+          </article>
+          <article>
+            <span>♡</span>
+            <div>
+              <b>Made for privacy</b>
+              <small>Images are processed in memory.</small>
+            </div>
+          </article>
+        </div>
+      </section>
+
+      <section class="closing wrap">
+        <div>
+          <p class="eyebrow">WHENEVER YOU'RE READY</p>
+          <h2>A little creativity<br>goes a <span>long way.</span></h2>
+        </div>
+        <a class="button button-dark" href="/services.html#studio">Explore the filters <span>→</span></a>
+      </section>
+    </main>
+
+    <footer class="site-footer">
+      <div class="footer-main wrap">
+        <div class="footer-about"><a class="brand" href="/"><span class="brand-mark">✳</span><span>toon<span class="brand-color">studio</span></span></a><p>A creative corner for the photos and moments you love.</p></div>
+        <nav class="footer-column" aria-label="Footer navigation"><h2>Explore</h2><a href="/">Home</a><a href="/about.html">About us</a><a href="/services.html">Services</a></nav>
+        <div class="footer-column"><h2>Get in touch</h2><p>Questions or ideas? We’d love to hear from you.</p><a class="footer-contact-link" href="/contact.html">Contact us <span>↗</span></a></div>
+      </div>
+      <div class="footer-bottom wrap"><span>© 2026 Toon Studio</span><span>Made for curious creatives.</span></div>
+    </footer>
+
+    <script src="app.js"></script>
+  </body>
+</html>

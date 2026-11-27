@@ -1,0 +1,80 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="description" content="Contact the Toon Studio team.">
+    <title>Contact us — Toon Studio</title>
+    <link rel="stylesheet" href="styles.css">
+  </head>
+  <body>
+    <header class="site-header wrap">
+      <a class="brand" href="/">
+        <span class="brand-mark">✳</span>
+        <span>toon<span class="brand-color">studio</span></span>
+      </a>
+      <nav class="nav" aria-label="Main navigation">
+        <a href="/">Home</a>
+        <a href="/about.html">About us</a>
+        <a href="/services.html">Services</a>
+        <a class="active" href="/contact.html">Contact us</a>
+      </nav>
+      <a class="header-link" href="/services.html#studio">Open studio <span>↗</span></a>
+      <button class="menu-toggle" type="button" aria-label="Open navigation" aria-expanded="false">☰</button>
+    </header>
+
+    <main>
+      <section class="page-hero wrap">
+        <p class="eyebrow">WE'RE ALL EARS</p>
+        <h1>Have a thought?<br><span>Say hello.</span></h1>
+        <p>Questions, filter ideas, or something we could improve? We'd love to hear from you.</p>
+      </section>
+
+      <section class="contact-grid wrap">
+        <div class="contact-copy">
+          <div class="contact-mark">✉</div>
+          <h2>Good things start<br>with a <span>conversation.</span></h2>
+          <p>We read every note and use your feedback to make the studio a happier place to create.</p>
+          <div class="contact-detail">
+            <small>EMAIL</small>
+            <a href="mailto:hello@toonstudio.example">hello@toonstudio.example</a>
+          </div>
+          <small class="demo-note">Update this demo address in contact.html and app.js before publishing.</small>
+        </div>
+
+        <form class="contact-form" id="contactForm">
+          <label for="name">YOUR NAME</label>
+          <input id="name" name="name" autocomplete="name" placeholder="What should we call you?" required>
+
+          <label for="email">EMAIL ADDRESS</label>
+          <input id="email" name="email" type="email" autocomplete="email" placeholder="you@example.com" required>
+
+          <label for="topic">TOPIC</label>
+          <select id="topic" name="topic">
+            <option>Just saying hello</option>
+            <option>Feature idea</option>
+            <option>Something isn't working</option>
+            <option>Other</option>
+          </select>
+
+          <label for="message">YOUR MESSAGE</label>
+          <textarea id="message" name="message" rows="5" placeholder="Tell us a little more..." required></textarea>
+
+          <button class="button button-dark" type="submit">Prepare email <span>→</span></button>
+          <small class="form-note">This opens your email app; the website does not store messages.</small>
+        </form>
+      </section>
+    </main>
+
+    <footer class="site-footer">
+      <div class="footer-main wrap">
+        <div class="footer-about"><a class="brand" href="/"><span class="brand-mark">✳</span><span>toon<span class="brand-color">studio</span></span></a><p>A creative corner for the photos and moments you love.</p></div>
+        <nav class="footer-column" aria-label="Footer navigation"><h2>Explore</h2><a href="/">Home</a><a href="/about.html">About us</a><a href="/services.html">Services</a></nav>
+        <div class="footer-column"><h2>Get in touch</h2><p>Questions or ideas? We’d love to hear from you.</p><a class="footer-contact-link" href="/contact.html">Contact us <span>↗</span></a></div>
+      </div>
+      <div class="footer-bottom wrap"><span>© 2026 Toon Studio</span><span>Made for curious creatives.</span></div>
+    </footer>
+
+    <script src="app.js"></script>
+  </body>
+</html>
